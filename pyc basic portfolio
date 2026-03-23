@@ -1,0 +1,110 @@
+import random
+from pop import delay, Leds, Switches, PiezoBuzzer, Oled
+
+oled = Oled()
+led = Leds()
+switch = Switches()
+buzzer = PiezoBuzzer()
+oled.init()
+
+running = True
+
+# 초기 화면 출력
+oled.clearDisplay()
+oled.setTextSize(s=1)
+oled.setCursor(30, 20)
+oled.print(" Game Start ")
+oled.setCursor(28, 40)
+oled.print(" Push Button ")
+oled.display()
+
+led.allOff()
+delay(100)
+
+# 음악 재생 함수 정의
+def play_sound(is_correct):
+    if is_correct:
+        print("♪🎉🎉🎉 정답 !!!") # 정답시 흥겨운 노래소리 출력
+        for _ in range(2): 
+            buzzer.setTempo(120)
+            buzzer.tone(4, 1, 4) # 도
+            buzzer.tone(4, 3, 4) # 미
+            buzzer.tone(4, 5, 4) # 솔
+            buzzer.tone(5, 1, 2) # 높은 도
+    else:
+        print("♪😢😢😢 오답 ...") # 오답소리 출력
+        for _ in range(2): 
+            buzzer.setTempo(80)
+            buzzer.tone(4, 5, 4) # 솔
+            buzzer.tone(4, 4, 4) # 파
+            buzzer.tone(4, 3, 4) # 미
+            buzzer.tone(4, 2, 2) # 레
+    buzzer.stop() 
+
+while True:
+    if running:
+        count = random.randint(1, 8) 
+        picks = random.sample(range(8), count) # led 0 ~ 7사이 랜덤출력
+        
+        for p in picks:
+            led[p].on() # led 랜덤 on
+        
+        # 200ms 동안 입력 체크 딜레이시간추가
+        for _ in range(20): 
+            sw0 = switch[0].read()
+            sw1 = switch[1].read()
+
+            if sw0 == 0 or sw1 == 0:
+                running = False 
+                result_str = "홀" if count % 2 != 0 else "짝"
+                is_correct = False 
+
+                if sw0 == 0: # 홀수 선택
+                    is_correct = (count % 2 != 0)
+                elif sw1 == 0: # 짝수 선택
+                    is_correct = (count % 2 == 0)
+
+                # --- OLED 결과 출력 로직 추가 ---
+                oled.clearDisplay()
+                
+                # 1. LED 개수 출력 (중앙에 크게)
+                oled.setTextSize(s=3) # 숫자 크게
+                oled.setCursor(50, 10)
+                oled.print(str(count)) 
+                
+                # 2. 결과 메시지 출력 (하단에)
+                oled.setTextSize(s=2) # 문구 중간 크기
+                if is_correct:
+                    oled.setCursor(35, 40)
+                    oled.print("Lucky")
+                    print(f"정답! 개수: {count}")
+                else:
+                    oled.setCursor(20, 40)
+                    oled.print("Unlucky")
+                    print(f"오답! 개수: {count}")
+                
+                oled.display()
+                # ------------------------------
+
+                # 음악 재생
+                play_sound(is_correct)
+                break 
+            delay(10) 
+        if running:
+            led.allOff() 
+            delay(100)       
+    else:
+        # 두 버튼 동시 누르면 다시 시작
+        if switch[0].read() == 0 and switch[1].read() == 0:
+            print("\n게임을 다시 시작합니다!")
+            running = True # 게임작동 재실행
+            led.allOff()
+            
+            # 게임 재시작 시 화면 초기화
+            oled.clearDisplay()
+            oled.setTextSize(s=1)
+            oled.setCursor(30, 20)
+            oled.print(" Game Start ")
+            oled.display()
+            
+            delay(1000)
