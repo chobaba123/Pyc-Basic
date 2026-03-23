@@ -11,10 +11,11 @@ running = True
 
 # 초기 화면 출력
 oled.clearDisplay()
+oled.setTextSize(s=2)
+oled.setCursor(0, 10)
+oled.print("Game Start")
 oled.setTextSize(s=1)
-oled.setCursor(30, 20)
-oled.print(" Game Start ")
-oled.setCursor(28, 40)
+oled.setCursor(20, 40)
 oled.print(" Push Button ")
 oled.display()
 
